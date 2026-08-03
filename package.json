@@ -1,16 +1,27 @@
 {
   "name": "discord-bot",
   "version": "1.3.0",
-  "description": "Contracts Bot with advanced features",
+  "description": "Discord bot for contract status tables, automation and guild operations",
   "main": "src/index.js",
-  "scripts": {
-    "start": "node src/index.js",
-    "deploy": "node src/deploy-commands.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/preflight.js && node src/index.js",
+    "deploy": "node src/preflight.js --deploy && node src/deploy-commands.js",
+    "check": "node scripts/check-project.js",
+    "test": "npm run check"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "contracts",
+    "sqlite"
+  ],
+  "author": "Onmaynec",
+  "license": "ISC",
   "dependencies": {
     "discord.js": "^14.25.1",
     "dotenv": "^17.3.1",
