@@ -1,33 +1,47 @@
-import 'dotenv/config';
 import { REST, Routes } from 'discord.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const commands = [];
+import { loadEnvironment } from './utils/env.js';
+
+const { TOKEN, CLIENT_ID, DEV_GUILD_ID } = loadEnvironment({
+  requireClientId: true
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const commandsDirectory = path.join(__dirname, 'commands');
+const commandFiles = fs
+  .readdirSync(commandsDirectory)
+  .filter(file => file.endsWith('.js'))
+  .sort((first, second) => first.localeCompare(second));
 
-const commandFiles = fs.readdirSync(__dirname + '/commands');
+const commands = [];
 
 for (const file of commandFiles) {
-  const command = await import(`./commands/${file}`);
-  commands.push(command.default.data.toJSON());
+  const commandModule = await import(`./commands/${file}`);
+  const command = commandModule.default;
+
+  if (!command?.data?.toJSON || typeof command.execute !== 'function') {
+    throw new Error(
+      `Команда src/commands/${file} должна экспортировать data и execute.`
+    );
+  }
+
+  commands.push(command.data.toJSON());
 }
 
-const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
+const rest = new REST({ version: '10' }).setToken(TOKEN);
+const route = DEV_GUILD_ID
+  ? Routes.applicationGuildCommands(CLIENT_ID, DEV_GUILD_ID)
+  : Routes.applicationCommands(CLIENT_ID);
+const scope = DEV_GUILD_ID ? `сервер ${DEV_GUILD_ID}` : 'все серверы';
 
-(async () => {
-  try {
-    console.log('Начинаю регистрацию команд...');
-
-    await rest.put(
-      Routes.applicationCommands(process.env.CLIENT_ID),
-      { body: commands },
-    );
-
-    console.log('Команды зарегистрированы');
-  } catch (error) {
-    console.error(error);
-  }
-})();
+try {
+  console.log(`🚀 Регистрация ${commands.length} команд: ${scope}...`);
+  await rest.put(route, { body: commands });
+  console.log(`✅ Зарегистрировано команд: ${commands.length}`);
+} catch (error) {
+  console.error('❌ Не удалось зарегистрировать команды:', error);
+  process.exitCode = 1;
+}

@@ -1,4 +1,7 @@
-import 'dotenv/config';
+import { loadEnvironment } from './utils/env.js';
 
-export const TOKEN = process.env.TOKEN;
-export const CLIENT_ID = process.env.CLIENT_ID;
+const environment = loadEnvironment();
+
+export const TOKEN = environment.TOKEN;
+export const CLIENT_ID = environment.CLIENT_ID;
+export const DEV_GUILD_ID = environment.DEV_GUILD_ID;

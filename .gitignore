@@ -1,4 +1,23 @@
 node_modules/
+
+# Environment files
 .env
+.env.*
+!.env.example
+
+# SQLite runtime files
 database.sqlite
+database.sqlite-*
+*.sqlite-shm
+*.sqlite-wal
+
+# Logs and reports
 *.log
+npm-debug.log*
+coverage/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
